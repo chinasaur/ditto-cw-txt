@@ -42,10 +42,8 @@ Ditto CW (WB1LLY) plays custom plain-text practice files using a **CW → Speech
   - `—` (em-dash) / `--` → `, ` or ` - `
   - `…` → `...` (or `.`)
   - Normalize accented characters if needed (e.g., `café` → `cafe` if CW doesn't handle diacritics).
-- **Expand abbreviations for CW + TTS alignment:**
-  - Expand `Mr.` → `Mister` (avoids a mid-sentence `.` in Morse that breaks flow and makes CW match what Android TTS speaks).
-  - Decide on `Mrs.` (`Missus` vs `Mrs` vs `Mrs.` — `Missus` matches pronunciation, though `Mrs` without period may read oddly in TTS; test on device).
-  - Phase 2 script should support a configurable abbreviation map (`Mr.` → `Mister`, `Dr.` → `Doctor`, `St.` → `Saint`, etc.) applied before sentence splitting.
+- **Preserve abbreviations by default without periods:** `Mr.`, `Mrs.`, `Dr.`, and `St.` become `Mr`, `Mrs`, `Dr`, and `St`. This avoids abbreviation periods in Morse while leaving normal TTS pronunciation available.
+- **Expand abbreviations only when requested:** The CLI's `--expand-abbreviations` option maps `Mr.` → `Mister`, `Mrs.` → `Missus`, `Dr.` → `Doctor`, and `St.` → `Saint` before sentence splitting.
 - Collapse repeated spaces and trim whitespace on every line.
 - **Decision to verify on device:** Which punctuation marks does Ditto CW actually key in Morse vs skip, and which ones improve or hurt head-copy practice?
 
@@ -126,7 +124,9 @@ python3 gutenberg_to_ditto.py 14838
 python3 gutenberg_to_ditto.py --input raw/pg14838.txt -o output/the_tale_of_peter_rabbit_pg14838.txt
 
 # Configurable formatting flags (informed by Phase 1 testing)
-python3 gutenberg_to_ditto.py 14838 --max-chars 60 --strip-quotes --expand-abbreviations
+python3 gutenberg_to_ditto.py 14838 --max-chars 60 --strip-quotes
+# Opt in to spelling out supported abbreviations:
+python3 gutenberg_to_ditto.py 14838 --expand-abbreviations
 ```
 
 ### Proposed Module / Function Breakdown
@@ -146,7 +146,7 @@ python3 gutenberg_to_ditto.py 14838 --max-chars 60 --strip-quotes --expand-abbre
    - Configurable punctuation policy (e.g., `full`, `minimal` keeping only `. , ? ! '`, or `alnum`).
 5. **`segment_lines(text, max_chars=None)`**
    - Unwraps paragraph line breaks while preserving paragraph boundaries.
-   - Abbreviation-safe sentence splitter (`Mr.`, `Mrs.`, `Dr.`, `St.`, `Prof.`, etc.).
+   - Abbreviation-safe sentence splitter; preserved abbreviations are written without periods.
    - Optional clause-level splitting for sentences longer than `max_chars` (splitting near `,` / `;` / `:` / ` - `).
 6. **`write_ditto_file(lines, output_path)`**
    - Writes clean UTF-8 lines with `\n` endings (with optional blank-line paragraph separators) and verifies no unexpected non-ASCII characters remain.

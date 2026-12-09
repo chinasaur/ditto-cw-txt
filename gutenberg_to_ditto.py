@@ -203,7 +203,7 @@ def unwrap_paragraphs(
 
 def normalize_text(
     text: str,
-    expand_abbreviations: bool = True,
+    expand_abbreviations: bool = False,
     strip_quotes: bool = False,
 ) -> str:
     """Normalize Unicode typography, Gutenberg markup, dashes, and optional abbreviations."""
@@ -230,6 +230,8 @@ def normalize_text(
     if expand_abbreviations:
         for pattern, replacement in ABBREVIATIONS.items():
             text = re.sub(pattern, replacement, text)
+
+    text = PROTECTED_ABBREV_RE.sub(lambda match: match.group(1), text)
 
     # Strip leading double-hyphens at the start of a paragraph (e.g., --"I will not...)
     text = re.sub(r"^\s*--\s*", "", text)
@@ -342,7 +344,7 @@ def format_book(
     *,
     max_chars: int = 60,
     min_chunk: int = 16,
-    expand_abbreviations: bool = True,
+    expand_abbreviations: bool = False,
     strip_quotes: bool = False,
     blank_lines: bool = True,
     include_title: bool = True,
@@ -356,8 +358,11 @@ def format_book(
     blocks: list[list[str]] = []
     if include_title and title:
         byline = f"{title}, by {author}" if author else title
-        if expand_abbreviations:
-            byline = normalize_text(byline, expand_abbreviations=True, strip_quotes=strip_quotes)
+        byline = normalize_text(
+            byline,
+            expand_abbreviations=expand_abbreviations,
+            strip_quotes=strip_quotes,
+        )
         blocks.append([byline])
 
     for para in paragraphs:
@@ -450,9 +455,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="Minimum characters for a split clause fragment (default: 16).",
     )
     parser.add_argument(
-        "--no-expand-abbreviations",
+        "--expand-abbreviations",
         action="store_true",
-        help="Keep Mr./Mrs./Dr./St. as abbreviations instead of expanding.",
+        help="Expand Mr./Mrs./Dr./St. to their full forms.",
     )
     parser.add_argument(
         "--strip-quotes",
@@ -496,7 +501,7 @@ def main(argv: list[str] | None = None) -> int:
         raw_text,
         max_chars=args.max_chars,
         min_chunk=args.min_chunk,
-        expand_abbreviations=not args.no_expand_abbreviations,
+        expand_abbreviations=args.expand_abbreviations,
         strip_quotes=args.strip_quotes,
         blank_lines=not args.no_blank_lines,
         include_title=not args.no_title,
