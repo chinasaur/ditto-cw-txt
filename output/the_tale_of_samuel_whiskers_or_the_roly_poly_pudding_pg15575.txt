@@ -1,27 +1,5 @@
 The Tale of Samuel Whiskers, Or, The Roly-Poly Pudding, by Beatrix Potter
 
-Note: Project Gutenberg also has an HTML version of this file which includes the original lovely illustrations.
-See 15575-h.htm or 15575-h.zip:
-(https://www.gutenberg.org/dirs/1/5/5/7/15575/15575-h/15575-h.htm)
-or (https://www.gutenberg.org/dirs/1/5/5/7/15575/15575-h.zip)
-
-THE TALE OF SAMUEL WHISKERS
-
-Or, The Roly-Poly Pudding
-
-by
-
-BEATRIX POTTER
-
-Author of "The Tale of Peter Rabbit" etc.
-
-IN REMEMBRANCE OF "SAMMY," THE INTELLIGENT PINK-EYED REPRESENTATIVE OF A PERSECUTED (BUT IRREPRESSIBLE) RACE AN AFFECTIONATE LITTLE FRIEND,
-AND MOST ACCOMPLISHED THIEF
-
-FREDERICK WARNE
-
-First published 1908 (Originally published in U.S.A. as The Roly-Poly Pudding)
-
 Once upon a time there was an old cat,
 called Mrs Tabitha Twitchit,
 who was an anxious parent.
@@ -74,21 +52,21 @@ she had called to borrow some yeast.
 Mrs Tabitha came downstairs mewing dreadfully,
 "Come in, Cousin Ribby, come in,
 and sit ye down!
-I'm in sad trouble,
+Im in sad trouble,
 Cousin Ribby," said Tabitha, shedding tears.
-"I've lost my dear son Thomas,
-I'm afraid the rats have got him."
+"Ive lost my dear son Thomas,
+Im afraid the rats have got him."
 She wiped her eyes with her apron.
 
-"He's a bad kitten, Cousin Tabitha,
-he made a cat's cradle of my best bonnet last time I came to tea.
+"Hes a bad kitten, Cousin Tabitha,
+he made a cats cradle of my best bonnet last time I came to tea.
 Where have you looked for him?"
 
 "All over the house!
 The rats are too many for me.
 What a thing it is to have an unruly family!" said Mrs Tabitha Twitchit.
 
-"I'm not afraid of rats, I will help you to find him,
+"Im not afraid of rats, I will help you to find him,
 and whip him too!
 What is all that soot in the fender?"
 
@@ -98,7 +76,7 @@ Cousin Ribby, now Moppet and Mittens are gone!"
 "They have both got out of the cupboard!"
 
 Ribby and Tabitha set to work to search the house thoroughly again.
-They poked under the beds with Ribby's umbrella,
+They poked under the beds with Ribbys umbrella,
 and they rummaged in cupboards.
 They even fetched a candle,
 and looked inside a clothes chest in one of the attics.
@@ -121,7 +99,7 @@ They both heard a curious roly-poly noise under the attic floor.
 But there was nothing to be seen.
 
 They returned to the kitchen.
-"Here's one of your kittens at least," said Ribby,
+"Heres one of your kittens at least," said Ribby,
 dragging Moppet out of the flour barrel.
 
 They shook the flour off her and set her down on the kitchen floor.
@@ -129,8 +107,8 @@ She seemed to be in a terrible fright.
 
 "Oh!
 Mother, Mother," said Moppet,
-"there's been an old woman rat in the kitchen,
-and she's stolen some of the dough!"
+"theres been an old woman rat in the kitchen,
+and shes stolen some of the dough!"
 
 The two cats ran to look at the dough pan.
 Sure enough there were marks of little scratching fingers,
@@ -153,8 +131,8 @@ They tipped up the jar, and she scrambled out.
 
 "Oh!
 Mother, Mother, there has been an old man rat in the dairy,
-a dreadful 'normous big rat,
-mother, and he's stolen a pat of butter and the rolling-pin."
+a dreadful normous big rat,
+mother, and hes stolen a pat of butter and the rolling-pin."
 
 Ribby and Tabitha looked at one another.
 
@@ -171,8 +149,6 @@ Sure enough the roly-poly noise was still going on quite distinctly under the at
 
 "This is serious, Cousin Tabitha," said Ribby.
 "We must send for John Joiner at once, with a saw."
-
-* * * * *
 
 Now this is what had been happening to Tom Kitten,
 and it shows how very unwise it is to go up a chimney in a very old house,
@@ -303,7 +279,7 @@ He did not meet anybody.
 
 He made a second journey for the rolling-pin.
 He pushed it in front of him with his paws,
-like a brewer's man trundling a barrel.
+like a brewers man trundling a barrel.
 
 He could hear Ribby and Tabitha talking,
 but they were busy lighting the candle to look into the chest.
@@ -372,7 +348,7 @@ The rats dropped the rolling-pin, and listened attentively.
 
 "We are discovered and interrupted,
 Anna Maria, let us collect our property,
-and other people's,, and depart at once."
+and other peoples,, and depart at once."
 
 "I fear that we shall be obliged to leave this pudding."
 
@@ -428,7 +404,7 @@ I am sure I never gave her leave to borrow my wheel-barrow!
 They went into the barn,
 and hauled their parcels with a bit of string to the top of the hay mow.
 
-After that, there were no more rats for a long time at Tabitha Twitchit's.
+After that, there were no more rats for a long time at Tabitha Twitchits.
 
 As for Farmer Potatoes,
 he has been driven nearly distracted.
@@ -448,7 +424,7 @@ and they find plenty of employment.
 They charge so much a dozen,
 and earn their living very comfortably.
 
-They hang up the rats' tails in a row on the barn door,
+They hang up the rats tails in a row on the barn door,
 to show how many they have caught,
 dozens and dozens of them.
 

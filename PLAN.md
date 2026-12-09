@@ -30,7 +30,7 @@ Ditto CW (WB1LLY) plays custom plain-text practice files using a **CW → Speech
 - Normalize `\r\n` → `\n` and strip any leading UTF-8 BOM (`\ufeff`).
 
 ### Step 2: Strip Project Gutenberg Boilerplate
-- Strip everything outside `*** START ... ***` / `*** END ... ***`, strip `[Illustration]` tags and publisher/copyright clutter, and start the Ditto CW file cleanly with a single brief title/author line (e.g., `The Tale of Peter Rabbit, by Beatrix Potter`) followed immediately by the story lines.
+- Strip everything outside `*** START ... ***` / `*** END ... ***`, strip `[Illustration]` and asterisk divider lines, and remove author-credit, publisher/copyright, and Gutenberg HTML notices even when interleaved with an epigraph or dedication, or placed after the story's end marker. Start the Ditto CW file with a single brief title/author line (e.g., `The Tale of Peter Rabbit, by Beatrix Potter`) followed by the story.
 - *Naming & provenance:* Naming the output `output/<title_slug>_pg<id>.txt` (e.g., `output/the_tale_of_peter_rabbit_pg14838.txt`) permanently records the Project Gutenberg document ID, avoids collisions across editions, and sorts alphabetically by title in Ditto CW's Android file picker.
 - *License note (from `raw/pg14838.txt`, Section 1.C):* For works in the U.S. public domain, modified/derivative files may omit the Project Gutenberg license boilerplate as long as references to the Project Gutenberg trademark are removed from the derivative file. Since PG boilerplate is identical across books and `_pg<id>` records the source, no separate `_front_matter.txt` file is needed.
 
@@ -44,6 +44,7 @@ Ditto CW (WB1LLY) plays custom plain-text practice files using a **CW → Speech
   - Normalize accented characters if needed (e.g., `café` → `cafe` if CW doesn't handle diacritics).
 - **Preserve abbreviations by default without periods:** `Mr.`, `Mrs.`, `Dr.`, and `St.` become `Mr`, `Mrs`, `Dr`, and `St`. This avoids abbreviation periods in Morse while leaving normal TTS pronunciation available.
 - **Expand abbreviations only when requested:** The CLI's `--expand-abbreviations` option maps `Mr.` → `Mister`, `Mrs.` → `Missus`, `Dr.` → `Doctor`, and `St.` → `Saint` before sentence splitting.
+- **Remove apostrophes by default:** Use `--keep-apostrophes` to retain apostrophes when desired.
 - Collapse repeated spaces and trim whitespace on every line.
 - **Decision to verify on device:** Which punctuation marks does Ditto CW actually key in Morse vs skip, and which ones improve or hurt head-copy practice?
 
@@ -123,6 +124,9 @@ python3 gutenberg_to_ditto.py 14838
 # Re-format a locally cached raw file without re-downloading
 python3 gutenberg_to_ditto.py --input raw/pg14838.txt -o output/the_tale_of_peter_rabbit_pg14838.txt
 
+# Format every .txt file in raw/ and write results to output/
+python3 gutenberg_to_ditto.py --all
+
 # Configurable formatting flags (informed by Phase 1 testing)
 python3 gutenberg_to_ditto.py 14838 --max-chars 60 --strip-quotes
 # Opt in to spelling out supported abbreviations:
@@ -136,6 +140,7 @@ python3 gutenberg_to_ditto.py 14838 --expand-abbreviations
    - Normalizes encoding (`utf-8-sig` to strip BOM) and line endings (`\r\n` → `\n`).
 2. **`strip_boilerplate(text)`**
    - Locates `*** START OF THE PROJECT GUTENBERG EBOOK` and `*** END OF THE PROJECT GUTENBERG EBOOK` markers.
+   - Accepts the `THIS PROJECT GUTENBERG EBOOK` marker variant and removes title-page, author, publisher, imprint, copyright, and Gutenberg HTML-notice blocks, including when those blocks follow an epigraph.
    - Optionally extracts title/author metadata from the header before stripping.
 3. **`clean_gutenberg_markup(text)`**
    - Removes `[Illustration...]` blocks (including multi-line bracketed captions).

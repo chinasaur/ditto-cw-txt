@@ -17,8 +17,14 @@ GUTENBERG_URLS = (
 )
 USER_AGENT = "ditto-cw-txt/0.1 (+https://github.com/chinasaur/ditto-cw-txt)"
 
-START_MARKER_RE = re.compile(r"^\*\*\*\s*START OF THE PROJECT GUTENBERG EBOOK.*\*\*\*$")
-END_MARKER_RE = re.compile(r"^\*\*\*\s*END OF THE PROJECT GUTENBERG EBOOK.*\*\*\*$")
+START_MARKER_RE = re.compile(
+    r"^\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG EBOOK\b.*\*\*\*$",
+    re.IGNORECASE,
+)
+END_MARKER_RE = re.compile(
+    r"^\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG EBOOK\b.*\*\*\*$",
+    re.IGNORECASE,
+)
 
 ABBREVIATIONS = {
     r"\bMr\.": "Mister",
@@ -32,21 +38,39 @@ PROTECTED_ABBREV_RE = re.compile(r"\b(Mr|Mrs|Ms|Dr|St|Prof|Rev|Sr|Jr)\.")
 FRONT_MATTER_NOISE_RE = re.compile(
     r"(?i)^(?:"
     r"produced by\b|"
+    r"the project gutenberg ebook of\b|"
+    r"this ebook is for\b|"
+    r"note: project gutenberg also has an html version\b|"
+    r"see \d+-h\.(?:htm|zip)\b|"
+    r"transcribed by\b|"
+    r"proofread(?:ing)?\b|"
+    r"credits?:\s*|"
+    r"release date:\s*|"
+    r"language:\s*|"
+    r"character set encoding:\s*|"
     r"author of\b|"
     r"first published\b|"
     r"this impression\b|"
     r"universal copyright notice\b|"
     r"all rights reserved\b|"
     r"printed and bound\b|"
-    r"published\b.*\b\d{4}\b|"
+    r"printed (?:by|in)\b|"
+    r"published (?:by|in)\b|"
+    r"publisher\b|"
+    r"edition\b.*\b\d{4}\b|"
     r"penguin books\b|"
-    r".*&\s*co\.|"
+    r".*&\s*co\.?(?:\s|$)|"
     r"frederick warne\b|"
-    r"by$|and$|london$|new york$|"
+    r"dedication\b|"
+    r"dedicated to\b|"
     r"illustrated by\b|"
     r"copyright\b"
     r")"
 )
+
+FRONT_MATTER_LEADING_ONLY_RE = re.compile(r"(?i)^(?:by|and|for|of|mr\.?|london|new york)$")
+AUTHOR_CREDIT_RE = re.compile(r"(?i)^\s*_*\s*author of(?:\b|_)")
+ASTERISK_DIVIDER_RE = re.compile(r"^\s*\*(?:\s*\*)+\s*$")
 
 BACK_MATTER_NOISE_RE = re.compile(
     r"(?i)^(?:"
@@ -137,25 +161,72 @@ def strip_bracketed_illustrations(lines: list[str]) -> list[str]:
     return cleaned
 
 
-def _is_front_matter_block(block: str, title: str | None, author: str | None) -> bool:
-    """Heuristically identify title-page, publisher, or dedication blocks before prose starts."""
+def _is_explicit_front_matter_block(block: str) -> bool:
+    """Identify publisher, copyright, and Gutenberg metadata blocks anywhere in the text."""
     compact = re.sub(r"\s+", " ", block).strip()
     if not compact:
         return True
     if FRONT_MATTER_NOISE_RE.match(compact):
         return True
-    if re.search(r"(?i)\b(?:copyright|all rights reserved|pgdp\.net|frederick warne|penguin books)\b", compact):
+    if re.fullmatch(r"(?:18|19|20)\d{2}\.?", compact):
+        return True
+    if re.search(
+        r"(?i)\b(?:copyright|all rights reserved|pgdp\.net|frederick warne|penguin books|"
+        r"published by|printed by|printed in|publishing company|publisher)\b|"
+        r"https?://www\.gutenberg\.org/",
+        compact,
+    ):
+        return True
+    if re.search(r"\b(?:Company|Press|Publishers|Limited)\b|\b(?:Ltd|Inc)\.", compact):
+        return True
+    return False
+
+
+def _is_front_matter_block(
+    block: str,
+    title: str | None,
+    author: str | None,
+    *,
+    allow_all_caps: bool = True,
+) -> bool:
+    """Heuristically identify title-page and dedication blocks before prose starts."""
+    compact = re.sub(r"\s+", " ", block).strip()
+    compact = re.sub(r"_([^_]+)_", r"\1", compact)
+    if not compact:
+        return True
+    if re.match(
+        r"(?i)^(?:chapter|part|book|volume)\s+(?:\d+|[ivxlcdm]+|[a-z]+)(?:[.:](?:\s+.*)?|\s+.*)?$",
+        compact,
+    ):
+        return False
+    if _is_explicit_front_matter_block(compact) or FRONT_MATTER_LEADING_ONLY_RE.match(compact):
         return True
     # All-caps short blocks (e.g., "THE TALE OF / PETER RABBIT / BY / BEATRIX POTTER")
     letters = [c for c in compact if c.isalpha()]
-    if letters and all(c.isupper() for c in letters) and len(compact) <= 180:
+    if (
+        allow_all_caps
+        and len(letters) > 1
+        and all(c.isupper() for c in letters)
+        and len(compact) <= 180
+    ):
         return True
     # Matches extracted Title or Author lines
     norm_block = re.sub(r"[^a-z0-9]+", " ", compact.lower()).strip()
-    for meta in (title, author):
+    for meta, is_author in ((title, False), (author, True)):
         if meta:
             norm_meta = re.sub(r"[^a-z0-9]+", " ", meta.lower()).strip()
-            if norm_block == norm_meta or (norm_meta in norm_block and len(norm_block) <= len(norm_meta) + 25):
+            parts = re.split(r"[,;:]", meta)
+            title_parts = []
+            for index in range(len(parts)):
+                for candidate in (parts[index], ", ".join(parts[index:])):
+                    normalized = re.sub(r"[^a-z0-9]+", " ", candidate.lower()).strip()
+                    if normalized:
+                        title_parts.append(normalized)
+            if (
+                norm_block == norm_meta
+                or (not is_author and norm_block in title_parts)
+                or (is_author and norm_block == f"by {norm_meta}")
+            ):
                 return True
     return False
 
@@ -166,7 +237,20 @@ def unwrap_paragraphs(
     author: str | None = None,
 ) -> list[str]:
     """Strip front/back matter noise and join wrapped lines into paragraph strings."""
-    lines = strip_bracketed_illustrations(lines)
+    source_lines = strip_bracketed_illustrations(lines)
+    lines = []
+    in_author_credit = False
+    for line in source_lines:
+        if in_author_credit:
+            if not line:
+                in_author_credit = False
+                lines.append(line)
+            continue
+        if AUTHOR_CREDIT_RE.match(line):
+            in_author_credit = True
+            continue
+        if not ASTERISK_DIVIDER_RE.fullmatch(line):
+            lines.append(line)
 
     # Group non-empty lines into raw blocks separated by blank lines,
     # keeping trailing '--' / em-dash continuations attached to the next block.
@@ -188,15 +272,31 @@ def unwrap_paragraphs(
     if buf:
         raw_blocks.append(" ".join(buf))
 
+    raw_blocks = [block for block in raw_blocks if not _is_explicit_front_matter_block(block)]
+
     # Drop leading title-page / publisher / dedication blocks until prose begins
     idx = 0
     while idx < len(raw_blocks) and _is_front_matter_block(raw_blocks[idx], title, author):
         idx += 1
     raw_blocks = raw_blocks[idx:]
 
-    # Drop trailing PG colophon, transcriber notes, divider stars, and "THE END"
-    while raw_blocks and BACK_MATTER_NOISE_RE.match(re.sub(r"\s+", " ", raw_blocks[-1]).strip()):
-        raw_blocks.pop()
+    # A colophon or repeated title page may follow the story's own end marker.
+    while raw_blocks:
+        last_block = re.sub(r"\s+", " ", raw_blocks[-1]).strip()
+        if BACK_MATTER_NOISE_RE.match(last_block):
+            raw_blocks.pop()
+        elif re.search(r"(?:^|\s)THE END\.?\s*$", raw_blocks[-1]):
+            without_end_marker = re.sub(
+                r"(?:^|\s)THE END\.?\s*$", "", raw_blocks[-1]
+            ).strip()
+            if without_end_marker:
+                raw_blocks[-1] = without_end_marker
+            else:
+                raw_blocks.pop()
+        elif _is_front_matter_block(last_block, title, author, allow_all_caps=False):
+            raw_blocks.pop()
+        else:
+            break
 
     return raw_blocks
 
@@ -205,6 +305,7 @@ def normalize_text(
     text: str,
     expand_abbreviations: bool = False,
     strip_quotes: bool = False,
+    strip_apostrophes: bool = True,
 ) -> str:
     """Normalize Unicode typography, Gutenberg markup, dashes, and optional abbreviations."""
     # Map common typographic punctuation before NFKD
@@ -251,6 +352,9 @@ def normalize_text(
         text = text.replace('"', "")
         # Strip paired dialogue single quotes while keeping contractions/possessives
         text = re.sub(r"(^|[\s(\[,;:])'|'([\s).,;!?:\]]|$)", r"\1\2", text)
+
+    if strip_apostrophes:
+        text = text.replace("'", "")
 
     text = re.sub(r"\s+", " ", text).strip()
     return text
@@ -346,6 +450,7 @@ def format_book(
     min_chunk: int = 16,
     expand_abbreviations: bool = False,
     strip_quotes: bool = False,
+    strip_apostrophes: bool = True,
     blank_lines: bool = True,
     include_title: bool = True,
     include_end: bool = True,
@@ -362,6 +467,7 @@ def format_book(
             byline,
             expand_abbreviations=expand_abbreviations,
             strip_quotes=strip_quotes,
+            strip_apostrophes=strip_apostrophes,
         )
         blocks.append([byline])
 
@@ -370,6 +476,7 @@ def format_book(
             para,
             expand_abbreviations=expand_abbreviations,
             strip_quotes=strip_quotes,
+            strip_apostrophes=strip_apostrophes,
         )
         para_lines: list[str] = []
         for sent in split_sentences(norm, max_chars=max_chars):
@@ -403,6 +510,52 @@ def infer_book_id(input_path: Path) -> int | None:
     return int(m.group(1)) if m else None
 
 
+def _format_input_file(
+    raw_path: Path,
+    *,
+    book_id: int | None,
+    output_path: Path | None,
+    output_dir: Path,
+    max_chars: int,
+    min_chunk: int,
+    expand_abbreviations: bool,
+    strip_quotes: bool,
+    strip_apostrophes: bool,
+    blank_lines: bool,
+    include_title: bool,
+    include_end: bool,
+) -> Path:
+    raw_text = raw_path.read_text(encoding="utf-8-sig")
+    formatted, title, author = format_book(
+        raw_text,
+        max_chars=max_chars,
+        min_chunk=min_chunk,
+        expand_abbreviations=expand_abbreviations,
+        strip_quotes=strip_quotes,
+        strip_apostrophes=strip_apostrophes,
+        blank_lines=blank_lines,
+        include_title=include_title,
+        include_end=include_end,
+    )
+
+    if output_path is None:
+        slug = slugify(title) if title else raw_path.stem
+        suffix = f"_pg{book_id}" if book_id is not None else ""
+        output_path = output_dir / f"{slug}{suffix}.txt"
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(formatted, encoding="utf-8")
+
+    all_lines = formatted.splitlines()
+    non_empty = [line for line in all_lines if line]
+    max_line = max((len(line) for line in non_empty), default=0)
+    print(
+        f"Wrote {output_path} ({len(non_empty)} non-empty lines / {len(all_lines)} total, "
+        f"max {max_line} chars, {output_path.stat().st_size} bytes)"
+    )
+    return output_path
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Download and format Project Gutenberg books for Ditto CW."
@@ -420,6 +573,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Path to an already-downloaded raw Gutenberg .txt file.",
     )
     parser.add_argument(
+        "--all",
+        action="store_true",
+        help="Format every .txt file in --cache-dir (default: raw/).",
+    )
+    parser.add_argument(
         "-o",
         "--output",
         type=Path,
@@ -435,7 +593,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--cache-dir",
         type=Path,
         default=Path("raw"),
-        help="Directory for cached raw Gutenberg downloads (default: raw).",
+        help="Directory for cached raw files and --all inputs (default: raw).",
     )
     parser.add_argument(
         "--force-download",
@@ -462,7 +620,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--strip-quotes",
         action="store_true",
-        help="Strip quotation marks while preserving apostrophes.",
+        help="Strip quotation marks (apostrophes are removed unless --keep-apostrophes is set).",
+    )
+    parser.add_argument(
+        "--keep-apostrophes",
+        action="store_true",
+        help="Keep apostrophes instead of removing them by default.",
     )
     parser.add_argument(
         "--no-blank-lines",
@@ -486,6 +649,33 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
+    if args.all:
+        if args.book_id is not None or args.input is not None:
+            parser.error("--all cannot be combined with book_id or --input.")
+        if args.output is not None:
+            parser.error("--output cannot be used with --all; use --output-dir.")
+        if args.force_download:
+            parser.error("--force-download cannot be used with --all.")
+        raw_paths = sorted(args.cache_dir.glob("*.txt"))
+        if not raw_paths:
+            parser.error(f"No .txt input files found in {args.cache_dir}.")
+        for raw_path in raw_paths:
+            _format_input_file(
+                raw_path,
+                book_id=infer_book_id(raw_path),
+                output_path=None,
+                output_dir=args.output_dir,
+                max_chars=args.max_chars,
+                min_chunk=args.min_chunk,
+                expand_abbreviations=args.expand_abbreviations,
+                strip_quotes=args.strip_quotes,
+                strip_apostrophes=not args.keep_apostrophes,
+                blank_lines=not args.no_blank_lines,
+                include_title=not args.no_title,
+                include_end=not args.no_end,
+            )
+        return 0
+
     if args.book_id is None and args.input is None:
         parser.error("Provide either a Project Gutenberg book_id or --input <file>.")
 
@@ -496,34 +686,19 @@ def main(argv: list[str] | None = None) -> int:
         book_id = args.book_id
         raw_path = fetch_book(book_id, cache_dir=args.cache_dir, force=args.force_download)
 
-    raw_text = raw_path.read_text(encoding="utf-8-sig")
-    formatted, title, author = format_book(
-        raw_text,
+    _format_input_file(
+        raw_path,
+        book_id=book_id,
+        output_path=args.output,
+        output_dir=args.output_dir,
         max_chars=args.max_chars,
         min_chunk=args.min_chunk,
         expand_abbreviations=args.expand_abbreviations,
         strip_quotes=args.strip_quotes,
+        strip_apostrophes=not args.keep_apostrophes,
         blank_lines=not args.no_blank_lines,
         include_title=not args.no_title,
         include_end=not args.no_end,
-    )
-
-    if args.output is not None:
-        out_path = args.output
-    else:
-        slug = slugify(title) if title else raw_path.stem
-        suffix = f"_pg{book_id}" if book_id is not None else ""
-        out_path = args.output_dir / f"{slug}{suffix}.txt"
-
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(formatted, encoding="utf-8")
-
-    all_lines = formatted.splitlines()
-    non_empty = [l for l in all_lines if l]
-    max_line = max((len(l) for l in non_empty), default=0)
-    print(
-        f"Wrote {out_path} ({len(non_empty)} non-empty lines / {len(all_lines)} total, "
-        f"max {max_line} chars, {out_path.stat().st_size} bytes)"
     )
     return 0
 

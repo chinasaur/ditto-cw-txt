@@ -1,28 +1,9 @@
 The Tale of Jemima Puddle-Duck, by Beatrix Potter
 
-Note: Project Gutenberg also has an HTML version of this file which includes the original illustrations.
-See 14814-h.htm or 14814-h.zip:
-(https://www.gutenberg.org/dirs/1/4/8/1/14814/14814-h/14814-h.htm)
-or (https://www.gutenberg.org/dirs/1/4/8/1/14814/14814-h.zip)
-
-THE TALE OF JEMIMA PUDDLE-DUCK
-
-by
-
-BEATRIX POTTER
-
-Author of "The Tale of Peter Rabbit," &c
-
-Frederick Warne & Co., Inc. New York
-
-1908
-
-A FARMYARD TALE FOR RALPH AND BETSY
-
 What a funny sight it is to see a brood of ducklings with a hen!
 
 Listen to the story of Jemima Puddle-duck,
-who was annoyed because the farmer's wife would not let her hatch her own eggs.
+who was annoyed because the farmers wife would not let her hatch her own eggs.
 
 Her sister-in-law, Mrs Rebeccah Puddle-duck,
 was perfectly willing to leave the hatching to some one else,
@@ -93,7 +74,7 @@ I would teach it to mind its own business!"
 
 "But as to a nest, there is no difficulty:
 I have a sackful of feathers in my wood-shed.
-No, my dear madam, you will be in nobody's way.
+No, my dear madam, you will be in nobodys way.
 You may sit there as long as you like," said the bushy long-tailed gentleman.
 
 He led the way to a very retired,

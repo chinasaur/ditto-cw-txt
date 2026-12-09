@@ -1,22 +1,5 @@
 The Tale of Johnny Town-Mouse, by Beatrix Potter
 
-Note: Project Gutenberg also has an HTML version of this file which includes the original lovely illustrations.
-See 15284-h.htm or 15284-h.zip:
-(https://www.gutenberg.org/dirs/1/5/2/8/15284/15284-h/15284-h.htm)
-or (https://www.gutenberg.org/dirs/1/5/2/8/15284/15284-h.zip)
-
-THE TALE OF JOHNNY TOWN-MOUSE
-
-By BEATRIX POTTER
-
-Author of "The Tale of Peter Rabbit," &c.
-
-Frederick Warne & Co., Inc. New York
-
-1918
-
-TO AESOP IN THE SHADOWS
-
 Johnny Town-mouse was born in a cupboard.
 Timmy Willie was born in a garden.
 Timmy Willie was a little country mouse who went to town by mistake in a hamper.
@@ -29,9 +12,9 @@ Timmy Willie crept in through a hole in the wicker-work,
 and after eating some peas, Timmy Willie fell fast asleep.
 
 He awoke in a fright,
-while the hamper was being lifted into the carrier's cart.
+while the hamper was being lifted into the carriers cart.
 Then there was a jolting,
-and a clattering of horse's feet,
+and a clattering of horses feet,
 other packages were thrown in,
 for miles and miles, jolt-jolt,
 jolt! and Timmy Willie trembled amongst the jumbled up vegetables.
@@ -67,7 +50,7 @@ But after the first exclamation of surprise he instantly recovered his manners.
 
 With the utmost politeness he introduced Timmy Willie to nine other mice,
 all with long tails and white neckties.
-Timmy Willie's own tail was insignificant.
+Timmy Willies own tail was insignificant.
 Johnny Town-mouse and his friends noticed it,
 but they were too well bred to make personal remarks,
 only one of them asked Timmy Willie
@@ -81,9 +64,9 @@ only he was very hungry,
 and very anxious to behave with company manners.
 The continual noise upstairs made him so nervous,
 that he dropped a plate.
-"Never mind, they don't belong to us," said Johnny.
+"Never mind, they dont belong to us," said Johnny.
 
-"Why don't those youngsters come back with the dessert?"
+"Why dont those youngsters come back with the dessert?"
 It should be explained that two young mice,
 who were waiting on the others,
 went skirmishing upstairs to the kitchen between courses.
@@ -119,8 +102,7 @@ The food disagreed with him,
 the noise prevented him from sleeping.
 In a few days he grew so thin that Johnny Town-mouse noticed it,
 and questioned him.
-He listened to Timmy Willie's story
-and inquired about the garden.
+He listened to Timmy Willies story and inquired about the garden.
 "It sounds rather a dull place?
 What do you do when it rains?"
 
@@ -174,7 +156,7 @@ Timmy Willie received him with open arms.
 "You have come at the best of all the year,
 we will have herb pudding and sit in the sun."
 
-"H'm'm! it is a little damp," said Johnny Town-mouse,
+"Hmm! it is a little damp," said Johnny Town-mouse,
 who was carrying his tail under his arm, out of the mud.
 
 "What is that fearful noise?" he started violently.
@@ -185,7 +167,7 @@ they are quite harmless,
 unless they happen to lie down upon you.
 How are all our friends?"
 
-Johnny's account was rather middling.
+Johnnys account was rather middling.
 He explained why he was paying his visit so early in the season,
 the family had gone to the sea-side for Easter,
 the cook was doing spring cleaning, on board wages,
@@ -200,7 +182,7 @@ but I know better," said Johnny Town-mouse.
 I will fetch some of the grass clippings presently to make your bed.
 I am sure you had better settle in the country, Johnny."
 
-"H'm'm, we shall see by Tuesday week,
+"Hmm, we shall see by Tuesday week,
 the hamper is stopped while they are at the sea-side."
 
 "I am sure you will never want to live in town again," said Timmy Willie.
