@@ -43,6 +43,12 @@ class NormalizeTextTests(unittest.TestCase):
             "He paused, then he left.",
         )
 
+    def test_exclamation_marks_are_replaced_with_periods(self) -> None:
+        self.assertEqual(
+            normalize_text("Stop thief!", expand_abbreviations=False),
+            "Stop thief.",
+        )
+
     def test_cottontail_spelling_is_consistent(self) -> None:
         normalized = normalize_text(
             "Flopsy, Mopsy, and Cotton-tail.",

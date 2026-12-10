@@ -345,8 +345,8 @@ def normalize_text(
     # Convert remaining double-hyphens into comma pauses
     text = re.sub(r"\s*--\s*", ", ", text)
 
-    # Ditto CW is easier to follow with commas instead of semicolon pauses.
-    text = text.replace(";", ",")
+    # Ditto CW is easier to follow without semicolon or exclamation punctuation.
+    text = text.replace(";", ",").replace("!", ".")
 
     if strip_quotes:
         text = text.replace('"', "")
@@ -368,7 +368,7 @@ def split_sentences(paragraph: str, max_chars: int = 60) -> list[str]:
     parts = re.split(r"(?<=[.!?]['\"])\s+(?=[A-Z\"'])|(?<=[.!?])\s+(?=[A-Z\"'])", protected)
     sentences = [part.replace(placeholder, ".").strip() for part in parts if part.strip()]
 
-    # Merge tiny exclamation fragments (e.g. "Buzz!" + "Buzz!" + "Buzzz!") if they fit in max_chars
+    # Merge tiny sentence fragments (e.g. "Buzz." + "Buzz." + "Buzzz.") if they fit in max_chars
     merged: list[str] = []
     for sent in sentences:
         if merged and len(sent) < 14 and len(merged[-1]) + 1 + len(sent) <= max_chars:
