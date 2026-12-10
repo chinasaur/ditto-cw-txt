@@ -96,6 +96,7 @@ Ditto CW (WB1LLY) plays custom plain-text practice files using a **CW → Speech
   - **Repeated-word double-hyphens:** `lippity--lippity` was converted to `lippity-lippity` before general `--` → `, ` replacement so the clause splitter didn't split between the two `lippity`s.
   - **Semicolon punctuation:** Semicolons are converted to commas before line segmentation.
   - **Exclamation punctuation:** Exclamation marks are converted to periods before line segmentation because Ditto CW does not handle them reliably.
+  - **Double quotes:** Double quotation marks are removed before line segmentation because Ditto CW does not handle them reliably.
   - **Hard-wrap hyphens:** A trailing `-` followed by a lowercase continuation is joined without whitespace, while intentional real hyphenated compounds remain unchanged.
   - **Name consistency:** `Cotton-tail` and `Cottontail` are normalized to `Cottontail` for the character's name.
   - **Python `re` look-behind constraint:** `re.split` requires fixed-width look-behinds, so sentence splitting used `(?<=[.!?]['\"])\s+|(?<=[.!?])\s+`.

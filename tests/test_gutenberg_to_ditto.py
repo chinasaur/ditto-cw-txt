@@ -43,6 +43,12 @@ class NormalizeTextTests(unittest.TestCase):
             "He paused, then he left.",
         )
 
+    def test_double_quotes_are_removed(self) -> None:
+        self.assertEqual(
+            normalize_text('She said "hello" aloud.', strip_quotes=False),
+            "She said hello aloud.",
+        )
+
     def test_exclamation_marks_are_replaced_with_periods(self) -> None:
         self.assertEqual(
             normalize_text("Stop thief!", expand_abbreviations=False),

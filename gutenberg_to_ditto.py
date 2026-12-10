@@ -348,10 +348,8 @@ def normalize_text(
     # Ditto CW is easier to follow without semicolon or exclamation punctuation.
     text = text.replace(";", ",").replace("!", ".")
 
-    if strip_quotes:
-        text = text.replace('"', "")
-        # Strip paired dialogue single quotes while keeping contractions/possessives
-        text = re.sub(r"(^|[\s(\[,;:])'|'([\s).,;!?:\]]|$)", r"\1\2", text)
+    # Ditto CW does not key double quotation marks cleanly.
+    text = text.replace('"', "")
 
     if strip_apostrophes:
         text = text.replace("'", "")
