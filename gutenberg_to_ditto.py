@@ -348,12 +348,16 @@ def normalize_text(
     # Ditto CW is easier to follow without semicolon or exclamation punctuation.
     text = text.replace(";", ",").replace("!", ".")
 
+    # Ellipses are not useful for Ditto CW; keep one sentence-ending period.
+    text = re.sub(r"\.{3,}", ".", text)
+
     # Ditto CW does not key double quotation marks cleanly.
     text = text.replace('"', "")
 
     if strip_apostrophes:
         text = text.replace("'", "")
 
+    text = re.sub(r",\s*,+", ",", text)
     text = re.sub(r"\s+", " ", text).strip()
     return text
 

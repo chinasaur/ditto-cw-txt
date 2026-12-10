@@ -49,6 +49,18 @@ class NormalizeTextTests(unittest.TestCase):
             "She said hello aloud.",
         )
 
+    def test_ellipsis_runs_become_one_period(self) -> None:
+        self.assertEqual(
+            normalize_text("She waited.... Then she left...", expand_abbreviations=False),
+            "She waited. Then she left.",
+        )
+
+    def test_em_dash_before_opening_quote_does_not_create_double_comma(self) -> None:
+        self.assertEqual(
+            normalize_text('said,--"I will get a doll"', expand_abbreviations=False),
+            "said, I will get a doll",
+        )
+
     def test_exclamation_marks_are_replaced_with_periods(self) -> None:
         self.assertEqual(
             normalize_text("Stop thief!", expand_abbreviations=False),
